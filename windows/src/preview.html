@@ -1,0 +1,105 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob:; img-src * file: data: blob:; style-src 'self' 'unsafe-inline' file:; script-src 'self' file: 'unsafe-inline' 'unsafe-eval'; font-src 'self' file: data:">
+<base href="">
+<link rel="stylesheet" href="../assets/katex.min.css">
+<link rel="stylesheet" href="../assets/hljs.css">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/katex.min.js"></script>
+<script src="../assets/mermaid.min.js"></script>
+<script>
+// Port de shell_html() de ../../redmd.py: mismas funciones, misma lógica de render obsoleto (gen).
+let theme = 'light', mid = 0, gen = 0;
+const mermaidConfig = extra => Object.assign({startOnLoad: false, securityLevel: 'strict',
+  suppressErrorRendering: true, theme: theme === 'dark' ? 'dark' : 'default'}, extra);
+async function renderExtras() {
+  const my = ++gen;  // si llega contenido nuevo mientras renderizamos, este render queda obsoleto
+  for (const el of document.querySelectorAll('.math')) {
+    el.dataset.src ??= el.textContent;
+    try { katex.render(el.dataset.src, el, {displayMode: el.classList.contains('block'), throwOnError: false}); } catch (e) {}
+  }
+  mermaid.initialize(mermaidConfig());
+  for (const el of document.querySelectorAll('.mermaid')) {
+    if (my !== gen) return;
+    el.dataset.src ??= el.textContent;
+    try {
+      const {svg} = await mermaid.render('m' + (mid++), el.dataset.src);
+      if (my === gen) el.innerHTML = svg;
+    } catch (e) {
+      if (my !== gen) return;
+      el.innerHTML = '<pre class="mermaid-error"></pre>';
+      el.firstChild.textContent = 'Error de Mermaid: ' + String(e.message || e);
+    }
+  }
+}
+// SVG autónomos de cada diagrama: tema claro y etiquetas en <text> (sin foreignObject) para visores externos
+async function exportSvgs() {
+  const out = [];
+  mermaid.initialize(mermaidConfig({theme: 'default', htmlLabels: false, flowchart: {htmlLabels: false}}));
+  try {
+    for (const el of document.querySelectorAll('.mermaid')) {
+      let svg = null;
+      try { svg = (await mermaid.render('x' + (mid++), el.dataset.src ?? el.textContent)).svg; }
+      catch (e) { svg = el.querySelector('svg')?.outerHTML ?? null; }
+      if (!svg) continue;  // diagrama con error de sintaxis: no hay nada que exportar
+      const box = document.createElement('div');
+      box.innerHTML = svg;
+      out.push(new XMLSerializer().serializeToString(box.querySelector('svg')));
+    }
+  } finally {
+    mermaid.initialize(mermaidConfig());
+  }
+  return out;
+}
+function setContent(h) { document.body.innerHTML = h; return renderExtras(); }
+function setTheme(t) {
+  theme = t; document.documentElement.classList.toggle('dark', t === 'dark');
+  for (const el of document.querySelectorAll('.mermaid')) el.textContent = el.dataset.src || el.textContent;
+  return renderExtras();
+}
+function scrollToLine(n) {
+  let prev = null, next = null;
+  for (const e of document.querySelectorAll('[data-line]')) {
+    if (+e.dataset.line <= n) prev = e; else { next = e; break; }
+  }
+  if (!prev) return window.scrollTo(0, 0);
+  const top = e => e.getBoundingClientRect().top + scrollY;
+  let y = top(prev);
+  if (next) y += (top(next) - y) * (n - prev.dataset.line) / (next.dataset.line - prev.dataset.line);
+  window.scrollTo(0, y - 16);
+}
+// Carpeta del documento: las imágenes relativas se resuelven contra ella
+function setBase(url) { document.querySelector('base').href = url; }
+
+// Rasteriza un PDF (base64) con pdf.js: una imagen por página, a dpi puntos por pulgada
+async function rasterize(pdfBase64, dpi, mime) {
+  const pdfjs = await import(new URL('../assets/pdf.min.mjs', location.href).href);
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL('../assets/pdf.worker.min.mjs', location.href).href;
+  const data = Uint8Array.from(atob(pdfBase64), c => c.charCodeAt(0));
+  const pdf = await pdfjs.getDocument({data}).promise;
+  const pages = [];
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const vp = page.getViewport({scale: dpi / 72});
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(vp.width);
+    canvas.height = Math.round(vp.height);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';  // JPEG no tiene transparencia
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({canvasContext: ctx, viewport: vp}).promise;
+    pages.push(canvas.toDataURL(mime, 0.92).split(',')[1]);
+  }
+  return pages;
+}
+
+// Enlaces: los internos (#nota) se desplazan aquí; los externos los abre el navegador del sistema
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href]');
+  if (!a) return;
+  e.preventDefault();
+  const href = a.getAttribute('href');
+  if (href.startsWith('#')) return document.getElementById(decodeURIComponent(href.slice(1)))?.scrollIntoView();
+  parent.postMessage({open: a.href}, '*');
+});
+</script></head><body></body></html>

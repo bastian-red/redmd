@@ -1,0 +1,15 @@
+# Paquetes generados por build-deb.sh y electron-builder
+*.deb
+dist/
+build/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Node (el port de Windows tiene su propio .gitignore)
+node_modules/
+
+# Notas de trabajo locales
+prueba.md
+docs/

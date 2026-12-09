@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; style-src 'self' 'unsafe-inline'; script-src 'self' file:">
+<title>Red.MD</title>
+<style>
+  :root { --bg: #faf9f5; --fg: #141413; --muted: #73726c; --border: #e5e3da; --tab: #f0eee6; --accent: #d93a42; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #262624; --fg: #f5f4ee; --muted: #a6a39b; --border: #3e3e3a; --tab: #1f1e1d; }
+  }
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+    font: 13px "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif; overflow: hidden; }
+  body { display: flex; flex-direction: column; }
+  #tabs { display: flex; align-items: stretch; gap: 2px; padding: 6px 6px 0; background: var(--tab);
+    border-bottom: 1px solid var(--border); overflow-x: auto; overflow-y: hidden; flex: none; scrollbar-width: thin; }
+  .tab { display: flex; align-items: center; gap: 6px; max-width: 240px; padding: 6px 8px 6px 12px;
+    border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; color: var(--muted);
+    cursor: default; white-space: nowrap; user-select: none; }
+  .tab:hover { color: var(--fg); }
+  .tab.active { background: var(--bg); color: var(--fg); border-color: var(--border); margin-bottom: -1px; }
+  .tab .name { overflow: hidden; text-overflow: ellipsis; }
+  .tab button, #add { border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+    border-radius: 4px; padding: 0 5px; line-height: 18px; }
+  .tab button:hover, #add:hover { background: var(--border); }
+  #add { font-size: 17px; padding: 0 9px; align-self: center; }
+  #panes { position: relative; flex: 1; min-height: 0; }
+  .pane { position: absolute; inset: 0; display: grid; grid-template-columns: var(--split, 50%) 6px 1fr;
+    visibility: hidden; }  /* visibility y no display:none: Mermaid necesita layout para medir */
+  .pane.active { visibility: visible; }
+  .pane.preview-only { grid-template-columns: 0 0 1fr; }
+  .pane.preview-only .editor, .pane.preview-only .split { display: none; }
+  .editor { min-width: 0; min-height: 0; overflow: hidden; }
+  .editor .cm-editor { height: 100%; font-size: 14px; }
+  .editor .cm-scroller { font-family: "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace; }
+  .split { cursor: col-resize; background: var(--border); }
+  .split:hover, .dragging .split { background: var(--accent); }
+  .dragging iframe { pointer-events: none; }
+  iframe { width: 100%; height: 100%; border: 0; background: var(--bg); }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 80%;
+    padding: 9px 16px; border-radius: 8px; background: #30302e; color: #f5f4ee; box-shadow: 0 4px 18px #0004;
+    opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #toast.show { opacity: 1; }
+</style>
+</head><body>
+<div id="tabs"><button id="add" title="Nueva pestaña (Ctrl+T)">+</button></div>
+<div id="panes"></div>
+<div id="toast" role="status"></div>
+<script src="../../build/app.js"></script>
+</body></html>

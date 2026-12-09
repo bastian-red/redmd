@@ -1,0 +1,85 @@
+{
+  "name": "redmd",
+  "productName": "Red.MD",
+  "version": "1.1.0",
+  "description": "Editor y visor de Markdown con un estilo de lectura cálido",
+  "author": "bastian-red <293472440+bastian-red@users.noreply.github.com>",
+  "license": "UNLICENSED",
+  "main": "src/main.mjs",
+  "scripts": {
+    "sync": "node scripts/sync-assets.mjs",
+    "bundle": "node scripts/sync-assets.mjs && esbuild src/renderer/app.js --bundle --format=iife --outfile=build/app.js --minify --log-level=warning",
+    "start": "npm run bundle && electron .",
+    "test": "node --test test/unit.test.mjs",
+    "test:e2e": "npm run bundle && node --test test/e2e.test.mjs",
+    "dist:win": "npm run bundle && sh scripts/build-win.sh"
+  },
+  "build": {
+    "appId": "io.github.redmd",
+    "productName": "Red.MD",
+    "files": [
+      "src/**",
+      "build/**",
+      "assets/**",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "md",
+          "markdown",
+          "mdown",
+          "mkd"
+        ],
+        "name": "Markdown",
+        "description": "Documento Markdown",
+        "role": "Editor",
+        "icon": "assets/icon.ico"
+      }
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Red.MD",
+      "artifactName": "RedMD-Setup-${version}.${ext}",
+      "installerLanguages": [
+        "es_ES"
+      ],
+      "language": "3082"
+    },
+    "portable": {
+      "artifactName": "RedMD-${version}-portable.${ext}"
+    }
+  },
+  "devDependencies": {
+    "@codemirror/lang-markdown": "6.3.2",
+    "@codemirror/theme-one-dark": "6.1.2",
+    "@resvg/resvg-js": "2.6.2",
+    "codemirror": "6.0.2",
+    "electron": "43.7.7",
+    "electron-builder": "26.17.0",
+    "esbuild": "0.28.2",
+    "highlight.js": "11.12.0",
+    "katex": "0.16.10",
+    "markdown-it": "13.0.2",
+    "markdown-it-dollarmath": "0.5.0",
+    "markdown-it-footnote": "4.0.0",
+    "markdown-it-task-lists": "2.1.1",
+    "pdfjs-dist": "6.3.289",
+    "png-to-ico": "2.1.8",
+    "punycode": "2.3.1"
+  }
+}

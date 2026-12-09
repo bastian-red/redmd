@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Red.MD
+GenericName=Editor Markdown
+Comment=Editor y visor de Markdown con un estilo de lectura cálido
+Exec=redmd %F
+Icon=io.github.redmd
+Terminal=false
+Categories=Office;TextEditor;Utility;
+MimeType=text/markdown;text/x-markdown;
+StartupNotify=true
