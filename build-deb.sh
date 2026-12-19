@@ -3,6 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 VERSION=$(cat VERSION)
+./scripts/fetch-mermaid.sh
 ROOT=$(mktemp -d)
 trap 'rm -rf "$ROOT"' EXIT
 

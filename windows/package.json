@@ -4,7 +4,7 @@
   "version": "1.1.0",
   "description": "Editor y visor de Markdown con un estilo de lectura cálido",
   "author": "bastian-red <293472440+bastian-red@users.noreply.github.com>",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "main": "src/main.mjs",
   "scripts": {
     "sync": "node scripts/sync-assets.mjs",

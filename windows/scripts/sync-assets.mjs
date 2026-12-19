@@ -14,7 +14,11 @@ fs.mkdirSync(out, { recursive: true });
 
 const copy = (from, to = path.basename(from)) => fs.cpSync(from, path.join(out, to), { recursive: true });
 copy(path.join(linux, "style.css"));
-copy(path.join(linux, "mermaid.min.js"));
+const mermaid = path.join(linux, "mermaid.min.js");
+if (!fs.existsSync(mermaid)) {
+  throw new Error("Falta mermaid.min.js: ejecuta ../scripts/fetch-mermaid.sh (descarga y verifica el checksum).");
+}
+copy(mermaid);
 copy(nm("katex/dist/katex.min.css"));
 copy(nm("katex/dist/katex.min.js"));
 copy(nm("katex/dist/fonts"), "fonts");

@@ -13,3 +13,6 @@ node_modules/
 # Notas de trabajo locales
 prueba.md
 docs/
+
+# Dependencia descargada con checksum por scripts/fetch-mermaid.sh
+mermaid.min.js

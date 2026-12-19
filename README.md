@@ -34,4 +34,4 @@ Detalle en [`tests/README.md`](tests/README.md). El diseño del icono está en [
 
 ## Dependencias incluidas
 
-`mermaid.min.js` (11.17.2) se distribuye junto al código (licencia MIT, © Knut Sveidqvist y colaboradores).
+`mermaid.min.js` (11.17.2) no se versiona: `./scripts/fetch-mermaid.sh` lo descarga y verifica su sha256 (`build-deb.sh` lo llama solo). Se distribuye en los paquetes (licencia MIT, © Knut Sveidqvist y colaboradores).
