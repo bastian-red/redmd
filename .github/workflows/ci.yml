@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # redmd imports GTK 4, libadwaita, WebKitGTK and GtkSourceView through
+  # gobject-introspection, which only the system python3 can load, so this job
+  # installs them from apt instead of using setup-python.
+  linux:
+    name: Linux app unit tests (system python3 + GTK 4)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-webkit-6.0 gir1.2-gtksource-5 \
+            python3-markdown-it python3-mdit-py-plugins python3-pygments
+      - name: Unit tests
+        run: /usr/bin/python3 -m unittest -v tests/test_unit.py
+
+  windows-app:
+    uses: bastian-red/ci-workflows/.github/workflows/node-ci.yml@8f8f22b22875de534067f323117f4cb863e619ec # v1.1.0
+    with:
+      working-directory: windows
+      package-manager: npm
+      install: npm ci
+      lint: ""
+      typecheck: ""
+      test: npm test
+
+  secrets:
+    uses: bastian-red/ci-workflows/.github/workflows/gitleaks.yml@8f8f22b22875de534067f323117f4cb863e619ec # v1.1.0

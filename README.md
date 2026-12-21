@@ -1,5 +1,7 @@
 # Red.MD
 
+[![CI](https://github.com/bastian-red/redmd/actions/workflows/ci.yml/badge.svg)](https://github.com/bastian-red/redmd/actions/workflows/ci.yml)
+
 Editor y visor de Markdown con vista previa en vivo, pestañas, KaTeX y Mermaid 11.
 Exporta a PDF, a imágenes PNG/JPG por página A4 y cada diagrama Mermaid como SVG aparte.
 
