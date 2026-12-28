@@ -29,7 +29,7 @@ jobs:
         run: /usr/bin/python3 -m unittest -v tests/test_unit.py
 
   windows-app:
-    uses: bastian-red/ci-workflows/.github/workflows/node-ci.yml@8f8f22b22875de534067f323117f4cb863e619ec # v1.1.0
+    uses: bastian-red/ci-workflows/.github/workflows/node-ci.yml@cd2bc3f3753c0db976121a293832de0d1182e7b2 # v1.2.0
     with:
       working-directory: windows
       package-manager: npm
@@ -39,4 +39,4 @@ jobs:
       test: npm test
 
   secrets:
-    uses: bastian-red/ci-workflows/.github/workflows/gitleaks.yml@8f8f22b22875de534067f323117f4cb863e619ec # v1.1.0
+    uses: bastian-red/ci-workflows/.github/workflows/gitleaks.yml@cd2bc3f3753c0db976121a293832de0d1182e7b2 # v1.2.0
